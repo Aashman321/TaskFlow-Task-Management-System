@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow – Task Management System</title>
+    <!-- Google Fonts for clean typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Header / Navbar -->
+    <header class="app-header">
+        <div class="header-container">
+            <div class="brand">
+                <span class="logo-icon">✓</span>
+                <h1 class="brand-name">TaskFlow</h1>
+            </div>
+            <p class="tagline">Organize. Prioritize. Complete.</p>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-container">
+
+        <!-- Dashboard Summary Section -->
+        <section class="dashboard-section" aria-label="Task Statistics">
+            <div class="stat-card stat-total">
+                <div class="stat-icon">📋</div>
+                <div class="stat-info">
+                    <span class="stat-label">Total Tasks</span>
+                    <h3 id="statTotal" class="stat-value">0</h3>
+                </div>
+            </div>
+
+            <div class="stat-card stat-pending">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-info">
+                    <span class="stat-label">Pending</span>
+                    <h3 id="statPending" class="stat-value">0</h3>
+                </div>
+            </div>
+
+            <div class="stat-card stat-progress">
+                <div class="stat-icon">⚡</div>
+                <div class="stat-info">
+                    <span class="stat-label">In Progress</span>
+                    <h3 id="statInProgress" class="stat-value">0</h3>
+                </div>
+            </div>
+
+            <div class="stat-card stat-completed">
+                <div class="stat-icon">✅</div>
+                <div class="stat-info">
+                    <span class="stat-label">Completed</span>
+                    <h3 id="statCompleted" class="stat-value">0</h3>
+                </div>
+            </div>
+        </section>
+
+        <!-- Controls Section: Add Task Button & Filters -->
+        <section class="controls-section">
+            <button id="toggleFormBtn" class="btn btn-primary btn-add">
+                <span id="toggleBtnIcon">+</span> <span id="toggleBtnText">Add Task</span>
+            </button>
+
+            <!-- Filter Controls -->
+            <div class="filters-container">
+                <div class="filter-group">
+                    <label for="filterStatus">Status:</label>
+                    <select id="filterStatus" class="form-select" onchange="filterTasks()">
+                        <option value="ALL">All Statuses</option>
+                        <option value="PENDING">Pending</option>
+                        <option value="IN_PROGRESS">In Progress</option>
+                        <option value="COMPLETED">Completed</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterPriority">Priority:</label>
+                    <select id="filterPriority" class="form-select" onchange="filterTasks()">
+                        <option value="ALL">All Priorities</option>
+                        <option value="LOW">Low</option>
+                        <option value="MEDIUM">Medium</option>
+                        <option value="HIGH">High</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- Task Form Section (Collapsible / Dynamic) -->
+        <section id="formSection" class="form-section hidden">
+            <div class="card form-card">
+                <h2 id="formTitle" class="form-card-title">Create New Task</h2>
+                
+                <!-- Feedback notification banner -->
+                <div id="alertBox" class="alert hidden"></div>
+
+                <form id="taskForm" onsubmit="handleFormSubmit(event)">
+                    <!-- Hidden field to hold task ID during editing -->
+                    <input type="hidden" id="taskId">
+
+                    <div class="form-group">
+                        <label for="taskTitle" class="required">Title</label>
+                        <input type="text" id="taskTitle" class="form-input" placeholder="e.g. Finish Spring Boot REST API assignment" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="taskDescription">Description</label>
+                        <textarea id="taskDescription" class="form-input form-textarea" rows="3" placeholder="Add additional task details or instructions..."></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col">
+                            <label for="taskPriority">Priority</label>
+                            <select id="taskPriority" class="form-select">
+                                <option value="LOW">Low</option>
+                                <option value="MEDIUM" selected>Medium</option>
+                                <option value="HIGH">High</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group col">
+                            <label for="taskStatus">Status</label>
+                            <select id="taskStatus" class="form-select">
+                                <option value="PENDING" selected>Pending</option>
+                                <option value="IN_PROGRESS">In Progress</option>
+                                <option value="COMPLETED">Completed</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group col">
+                            <label for="taskDueDate">Due Date</label>
+                            <input type="date" id="taskDueDate" class="form-input">
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" id="submitBtn" class="btn btn-primary">Create Task</button>
+                        <button type="button" class="btn btn-secondary" onclick="resetForm()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Task List Section -->
+        <section class="task-list-section">
+            <div class="section-header">
+                <h2>My Tasks</h2>
+                <span id="taskCountBadge" class="task-count-badge">0 tasks</span>
+            </div>
+
+            <!-- Empty State Message -->
+            <div id="emptyState" class="empty-state hidden">
+                <div class="empty-icon">📂</div>
+                <h3>No tasks found</h3>
+                <p>No tasks yet. Create your first task to get started!</p>
+            </div>
+
+            <!-- Tasks Container (Cards grid) -->
+            <div id="tasksContainer" class="tasks-grid"></div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <p>TaskFlow – Simple Full-Stack Task Management System</p>
+    </footer>
+
+    <!-- Vanilla JavaScript File -->
+    <script src="script.js"></script>
+</body>
+</html>
