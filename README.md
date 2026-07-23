@@ -138,7 +138,3 @@ MySQL Database (taskflow)
 - **Polymorphism**: `TaskRepository` methods automatically map query parameters and handle runtime object instances dynamically.
 
 ---
-
-## 📷 Screenshots
-
-*(Add application screenshots here after running the project)*
